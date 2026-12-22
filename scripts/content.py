@@ -1,5 +1,5 @@
 EMAIL = "dajayape@gmail.com"
-LIVE_URL = "https://dajayape-readme.vercel.app"
+LIVE_URL = "https://dajayape-profile.vercel.app"
 LIVE_CARDS = ("heatmap", "stats")
 
 SIGNATURE_BITS = "01000100"
