@@ -2,3 +2,4 @@
 preview.html
 update.sh
 __pycache__
+.env*
