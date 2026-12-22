@@ -1,11 +1,12 @@
 import argparse
 import json
+import shutil
 from hashlib import sha256
 from pathlib import Path
 
 from banner import draw_banner
 from canvas import DARK, LIGHT, ROOT, Canvas
-from readme import render_preview, render_readme
+from readme import is_live, render_preview, render_readme
 from sections import (
     draw_about,
     draw_contact,
@@ -41,21 +42,34 @@ def load_data():
     return data
 
 
-def main():
-    arguments = parse_arguments()
-    data = load_data()
-    assets = arguments.output / "assets"
-    assets.mkdir(parents=True, exist_ok=True)
-    versions = {}
+def draw_images(data, freeze):
+    images = {}
     for narrow in (False, True):
         for theme in (DARK, LIGHT):
             for draw_section in SECTIONS:
-                canvas = Canvas(theme, narrow, arguments.freeze)
+                canvas = Canvas(theme, narrow, freeze)
                 draw_section(canvas, data)
-                for filename, svg in canvas.files.items():
-                    (assets / filename).write_text(svg)
-                    versions[filename] = sha256(svg.encode()).hexdigest()[:8]
-    readme = render_readme(data, versions)
+                images.update(canvas.files)
+    return {filename: svg for filename, svg in images.items() if not is_live(filename)}
+
+
+def save_images(images, assets):
+    version = "v-" + sha256("".join(images.values()).encode()).hexdigest()[:8]
+    for previous in assets.glob("v-*"):
+        shutil.rmtree(previous)
+    folder = assets / version
+    folder.mkdir(parents=True)
+    for filename, svg in images.items():
+        (folder / filename).write_text(svg)
+    return version
+
+
+def main():
+    arguments = parse_arguments()
+    data = load_data()
+    images = draw_images(data, arguments.freeze)
+    version = save_images(images, arguments.output / "assets")
+    readme = render_readme(data, version)
     (arguments.output / "README.md").write_text(readme)
     (arguments.output / "preview.html").write_text(render_preview(readme))
 

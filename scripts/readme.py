@@ -14,34 +14,37 @@ PREVIEW_STYLE = (
 )
 
 
-def image_url(filename, versions):
-    version = versions[filename]
-    if LIVE_URL and filename.startswith(LIVE_CARDS):
-        return f"{LIVE_URL}/api/card?file={filename}&amp;v={version}"
-    return f"assets/{filename}?v={version}"
+def is_live(filename):
+    return bool(LIVE_URL) and filename.startswith(LIVE_CARDS)
 
 
-def picture(versions, name, alt, width="100%"):
+def image_url(filename, version):
+    if is_live(filename):
+        return f"{LIVE_URL}/api/card?file={filename}"
+    return f"assets/{version}/{filename}"
+
+
+def picture(version, name, alt, width="100%"):
     def source(media, suffix):
-        return f'<source media="{media}" srcset="{image_url(f"{name}-{suffix}.svg", versions)}">'
+        return f'<source media="{media}" srcset="{image_url(f"{name}-{suffix}.svg", version)}">'
 
     sources = ""
     for screen in NARROW_SCREENS:
         sources += source(f"{screen} and {DARK_SCREEN}", "m-dark") + source(screen, "m-light")
     sources += source(DARK_SCREEN, "dark")
     width_attribute = f' width="{width}"' if width else ""
-    url = image_url(f"{name}-light.svg", versions)
+    url = image_url(f"{name}-light.svg", version)
     image = f'<img src="{url}"{width_attribute} alt="{escape(alt)}">'
     return f"<picture>{sources}{image}</picture>"
 
 
-def project_card(versions, project):
-    card = picture(versions, project_slug(project), f"{project['name']}: {project['desc']}", None)
+def project_card(version, project):
+    card = picture(version, project_slug(project), f"{project['name']}: {project['desc']}", None)
     url = project.get("url")
     return f'<a href="{escape(url)}">{card}</a>' if url else card
 
 
-def render_readme(data, versions):
+def render_readme(data, version):
     titles = ", ".join(label for _, label in ROLES)
     projects = data["projects"]
     panels = [
@@ -52,13 +55,13 @@ def render_readme(data, versions):
         ("stats", f"Contributions by month and streak. {TOP_LANGUAGES}"),
         ("projects", "Projects" if projects else "Projects: coming soon"),
     ]
-    blocks = [picture(versions, name, alt) for name, alt in panels]
+    blocks = [picture(version, name, alt) for name, alt in panels]
     if projects:
-        cards = "".join(project_card(versions, project) for project in projects)
+        cards = "".join(project_card(version, project) for project in projects)
         blocks.append(f"<p>{cards}</p>")
-    contact = picture(versions, "contact", f"Email {EMAIL}")
+    contact = picture(version, "contact", f"Email {EMAIL}")
     blocks.append(f'<a href="mailto:{EMAIL}">{contact}</a>')
-    blocks.append(picture(versions, "footer", "Connection closed."))
+    blocks.append(picture(version, "footer", "Connection closed."))
     return "\n\n".join(blocks) + "\n"
 
 
