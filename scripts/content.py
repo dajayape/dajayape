@@ -18,10 +18,10 @@ ABOUT = [
 ABOUT_TEXT = " ".join(line for paragraph in ABOUT for line in paragraph)
 
 ROLES = [
-    ("code", "Fullstack Developer"),
+    ("code", "Full-Stack Developer"),
     ("phone", "Mobile Developer"),
     ("server", "DevOps Engineer"),
-    ("robot", "ML Engineer"),
+    ("robot", "Machine Learning Engineer"),
     ("chip", "Firmware Engineer"),
 ]
 
@@ -32,7 +32,7 @@ STACK = {
         ("javascript", "JavaScript"),
         ("cplusplus", "C++"),
     ],
-    "fullstack": [
+    "full-stack": [
         ("react", "React"),
         ("nextdotjs", "Next.js"),
         ("nodedotjs", "Node.js"),
@@ -52,7 +52,7 @@ STACK = {
     ],
     "machine-learning": [
         ("pytorch", "PyTorch"),
-        ("huggingface", "HuggingFace"),
+        ("huggingface", "Hugging Face"),
         ("langchain", "LangChain"),
         ("scikitlearn", "scikit-learn"),
     ],
@@ -64,16 +64,16 @@ STACK = {
     ],
 }
 STACK_TEXT = "Stack. " + ". ".join(
-    f"{title.capitalize()}: {', '.join(label for _, label in tools)}"
+    f"{title.replace('-', ' ').capitalize().replace('Devops', 'DevOps')}: {', '.join(label for _, label in tools)}"
     for title, tools in STACK.items()
 )
 
 LANGUAGE_TILES = [
-    dict(x=20, y=24, width=290, height=120, shade=0, label="Python", usage="ml, backend, data", texture="#@%&"),
+    dict(x=20, y=24, width=290, height=120, shade=0, label="Python", usage="machine learning, backend", texture="#@%&"),
     dict(x=20, y=148, width=150, height=88, shade=1, label="TypeScript", usage="web apps", texture="<>/="),
     dict(x=174, y=148, width=136, height=88, shade=2, label="JavaScript", usage="web", texture="+=x"),
     dict(x=314, y=24, width=101, height=108, shade=1, label="Go", usage="services", texture="*+x"),
-    dict(x=419, y=24, width=102, height=108, shade=2, label="PHP", usage="laravel", texture="$?>"),
+    dict(x=419, y=24, width=102, height=108, shade=2, label="PHP", usage="Laravel", texture="$?>"),
     dict(x=314, y=136, width=101, height=30, shade=3, label="Dart", usage="", texture=""),
     dict(x=419, y=136, width=102, height=30, shade=3, label="Kotlin", usage="", texture=""),
     dict(x=314, y=170, width=101, height=30, shade=4, label="Swift", usage="", texture=""),

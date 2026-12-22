@@ -16,6 +16,7 @@ PIN = "M8 0a8 8 0 0 1 8 8c0 6-8 14-8 14s-8-8-8-14a8 8 0 0 1 8-8zm0 5a3 3 0 1 0 0
 ROLE_ICON_SIZE = 22
 ROLE_ICON_GAP = 6
 ROLE_TEXT_SIZE = 12
+ROLE_SPACING = 28
 
 PIXEL = 4
 BAND_ROWS = 5
@@ -176,7 +177,7 @@ def draw_inline_role(canvas, x, y, role, delay):
 def draw_stacked_role(canvas, center, y, role, delay):
     name, label = role
     drawing = draw_role_icon(canvas, round(center - ROLE_ICON_SIZE / 2), y - 16, name, delay)
-    for row, word in enumerate(label.split()):
+    for row, word in enumerate(label.rsplit(maxsplit=1)):
         drawing += text(round(center), y + 22 + row * 14, word, "b", ROLE_TEXT_SIZE, "middle")
     return drawing
 
@@ -198,15 +199,18 @@ def draw_roles(canvas, left, top):
         def role_width(role):
             return ROLE_ICON_SIZE + ROLE_ICON_GAP + len(role[1]) * ROLE_TEXT_SIZE * 0.6
 
-        spacing = (available - sum(map(role_width, first_row))) / (first_count - 1)
-        roles, gaps, x = [], [], left
-        for role in first_row:
-            roles.append((x, top, role))
-            x += role_width(role) + spacing
-            gaps.append(x - spacing / 2)
-        roles += [
-            (gap - role_width(role) / 2, top + 34, role) for gap, role in zip(gaps, second_row)
-        ]
+        def place_row(row, x, y, spacing):
+            placed = []
+            for role in row:
+                placed.append((x, y, role))
+                x += role_width(role) + spacing
+            return placed
+
+        first_width = sum(map(role_width, first_row))
+        second_width = sum(map(role_width, second_row)) + ROLE_SPACING * (len(second_row) - 1)
+        spacing = (available - first_width) / (first_count - 1)
+        roles = place_row(first_row, left, top, spacing)
+        roles += place_row(second_row, left + (available - second_width) / 2, top + 34, ROLE_SPACING)
         draw_one = draw_inline_role
 
     return "".join(

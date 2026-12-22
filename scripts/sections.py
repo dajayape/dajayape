@@ -235,8 +235,8 @@ def draw_streak(canvas, data, left, top):
     drawing += text(left, top + 38, "$ ./streak", "m")
     figures = [
         (f"{data['total']:,}", "contributions"),
-        (str(data["current"]), "current streak, days"),
-        (str(data["longest"]), "longest streak, days"),
+        (str(data["current"]), "current streak (days)"),
+        (str(data["longest"]), "longest streak (days)"),
     ]
     for index, (value, label) in enumerate(figures):
         y = top + 88 + index * 76
@@ -262,8 +262,8 @@ def draw_stats(canvas, data):
         "stats",
         streak_top + 296,
         drawing,
-        f"{data['total']} contributions in the last year, current streak {data['current']} days,"
-        f" longest streak {data['longest']} days. {TOP_LANGUAGES}",
+        f"{data['total']} contributions in the last year, current streak (days): {data['current']},"
+        f" longest streak (days): {data['longest']}. {TOP_LANGUAGES}",
     )
 
 
@@ -273,8 +273,8 @@ def project_slug(project):
 
 def draw_empty_projects(canvas):
     lines = canvas.pick(
-        ["Picking the ones to open source.", "Coming soon."],
-        ["Picking the ones to open source. Coming soon."],
+        ["Selecting projects to open source.", "Coming soon."],
+        ["Selecting projects to open source. Coming soon."],
     )
     size = canvas.pick(15, 17)
     last_baseline = 92 + 24 * (len(lines) - 1)
@@ -340,7 +340,7 @@ def draw_contact(canvas, data):
     cursor_x = email_left + len(EMAIL) * size * 0.6 + 8
     drawing += canvas.cursor(f"{cursor_x:.0f}", baseline - 15)
     if not canvas.narrow:
-        drawing += text(canvas.width - canvas.padding, baseline, "say hi ->", "m", 16, "end")
+        drawing += text(canvas.width - canvas.padding, baseline, "Say hello ->", "m", 16, "end")
     canvas.save("contact", 144, drawing, f"Email {EMAIL}")
 
 
