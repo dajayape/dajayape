@@ -1,0 +1,7 @@
+{
+    "functions": {
+        "api/card.py": {
+            "maxDuration": 15
+        }
+    }
+}

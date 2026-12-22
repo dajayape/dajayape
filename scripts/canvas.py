@@ -95,8 +95,8 @@ def icon(name, x, y, size, fill):
 class Canvas:
     theme: Theme
     narrow: bool
-    output: Path
     frozen_at: float | None = None
+    files: dict = field(default_factory=dict)
     noise: random.Random = field(default_factory=lambda: random.Random(5))
 
     @property
@@ -154,9 +154,7 @@ class Canvas:
         freeze = "" if self.frozen_at is None else FREEZE
         style = base + tones + ANIMATIONS + freeze + REDUCED_MOTION
         title = escape(label)
-        folder = self.output / "assets"
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / f"{name}{suffix}-{self.theme.name}.svg").write_text(
+        self.files[f"{name}{suffix}-{self.theme.name}.svg"] = (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}"'
             f' width="{width}" height="{height}" role="img" aria-label="{title}">'
             f"<title>{title}</title><style>{style}</style>{body}</svg>"

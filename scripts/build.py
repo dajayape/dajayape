@@ -43,10 +43,15 @@ def load_data():
 def main():
     arguments = parse_arguments()
     data = load_data()
+    assets = arguments.output / "assets"
+    assets.mkdir(parents=True, exist_ok=True)
     for narrow in (False, True):
         for theme in (DARK, LIGHT):
             for draw_section in SECTIONS:
-                draw_section(Canvas(theme, narrow, arguments.output, arguments.freeze), data)
+                canvas = Canvas(theme, narrow, arguments.freeze)
+                draw_section(canvas, data)
+                for filename, svg in canvas.files.items():
+                    (assets / filename).write_text(svg)
     readme = render_readme(data)
     (arguments.output / "README.md").write_text(readme)
     (arguments.output / "preview.html").write_text(render_preview(readme))

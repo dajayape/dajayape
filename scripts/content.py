@@ -1,4 +1,6 @@
 EMAIL = "dajayape@gmail.com"
+LIVE_URL = ""
+LIVE_CARDS = ("heatmap", "stats")
 
 SIGNATURE_BITS = "01000100"
 

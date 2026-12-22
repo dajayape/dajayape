@@ -1,7 +1,7 @@
 import re
 from html import escape
 
-from content import ABOUT_TEXT, EMAIL, ROLES, STACK_TEXT, TOP_LANGUAGES
+from content import ABOUT_TEXT, EMAIL, LIVE_CARDS, LIVE_URL, ROLES, STACK_TEXT, TOP_LANGUAGES
 from sections import project_slug
 
 NARROW_SCREENS = ["(max-width: 600px)", "(min-width: 768px) and (max-width: 1011px)"]
@@ -14,15 +14,20 @@ PREVIEW_STYLE = (
 )
 
 
+def image_url(filename):
+    is_live = LIVE_URL and filename.startswith(LIVE_CARDS)
+    return f"{LIVE_URL}/api/card?file={filename}" if is_live else f"assets/{filename}"
+
+
 def picture(name, alt, width="100%", has_narrow=True):
     sources = ""
     if has_narrow:
         for screen in NARROW_SCREENS:
-            sources += f'<source media="{screen} and {DARK_SCREEN}" srcset="assets/{name}-m-dark.svg">'
-            sources += f'<source media="{screen}" srcset="assets/{name}-m-light.svg">'
-    sources += f'<source media="{DARK_SCREEN}" srcset="assets/{name}-dark.svg">'
+            sources += f'<source media="{screen} and {DARK_SCREEN}" srcset="{image_url(f"{name}-m-dark.svg")}">'
+            sources += f'<source media="{screen}" srcset="{image_url(f"{name}-m-light.svg")}">'
+    sources += f'<source media="{DARK_SCREEN}" srcset="{image_url(f"{name}-dark.svg")}">'
     width_attribute = f' width="{width}"' if width else ""
-    image = f'<img src="assets/{name}-light.svg"{width_attribute} alt="{escape(alt)}">'
+    image = f'<img src="{image_url(f"{name}-light.svg")}"{width_attribute} alt="{escape(alt)}">'
     return f"<picture>{sources}{image}</picture>"
 
 
@@ -39,8 +44,8 @@ def render_readme(data):
         picture("banner", f"Daffa: {titles}. Bandung, Indonesia"),
         picture("about", ABOUT_TEXT),
         picture("stack", STACK_TEXT),
-        picture("heatmap", f"{data['total']} contributions in the last year, by day"),
-        picture("stats", f"{data['total']} contributions in the last year. {TOP_LANGUAGES}"),
+        picture("heatmap", "Contributions in the last year, by day"),
+        picture("stats", f"Contributions by month and streak. {TOP_LANGUAGES}"),
         picture("projects", "Projects" if projects else "Projects: coming soon"),
     ]
     if projects:
