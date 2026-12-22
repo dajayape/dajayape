@@ -69,19 +69,14 @@ STACK_TEXT = "Stack. " + ". ".join(
 )
 
 LANGUAGE_TILES = [
-    dict(x=20, y=24, width=178, height=125, shade=0, label="PHP", share="28%", usage="Laravel", texture="$?>"),
-    dict(x=202, y=24, width=165, height=125, shade=1, label="Python", share="26%", usage="machine learning", texture="#@%&"),
-    dict(x=20, y=153, width=200, height=83, shade=1, label="TypeScript", share="21%", usage="web apps", texture="<>/="),
-    dict(x=224, y=153, width=143, height=83, shade=2, label="Dart", share="15%", usage="mobile apps", texture="*+x"),
-    dict(x=371, y=24, width=150, height=27, shade=3, label="JavaScript", share="4%", usage="", texture=""),
-    dict(x=371, y=55, width=150, height=27, shade=3, label="C++", share="4%", usage="", texture=""),
-    dict(x=371, y=86, width=150, height=27, shade=4, label="Go", share="1%", usage="", texture=""),
-    dict(x=371, y=117, width=150, height=26, shade=4, label="SQL", share="1%", usage="", texture=""),
-    dict(x=371, y=147, width=150, height=27, shade=4, label="Kotlin", share="<1%", usage="", texture=""),
-    dict(x=371, y=178, width=150, height=27, shade=4, label="Bash", share="<1%", usage="", texture=""),
-    dict(x=371, y=209, width=150, height=27, shade=4, label="Swift", share="<1%", usage="", texture=""),
+    dict(x=20, y=24, width=152, height=212, shade=0, label="Python", share="60%", usage="AI, backend", texture="#@%&"),
+    dict(x=176, y=24, width=176, height=119, shade=1, label="TypeScript", share="40%", usage="web apps", texture="<>/="),
+    dict(x=176, y=147, width=176, height=89, shade=2, label="SQL", share="30%", usage="PostgreSQL", texture="$?>"),
+    dict(x=356, y=24, width=165, height=68, shade=3, label="JavaScript", share="20%", usage="web", texture="+=x"),
+    dict(x=356, y=96, width=165, height=68, shade=3, label="C++", share="20%", usage="firmware", texture="*+x"),
+    dict(x=356, y=168, width=165, height=68, shade=3, label="Dart", share="20%", usage="Flutter", texture="<>/="),
 ]
-TOP_LANGUAGES = "Languages by code size: " + ", ".join(
+TOP_LANGUAGES = "Languages by share of projects: " + ", ".join(
     f"{tile['label']} {tile['share']}" for tile in LANGUAGE_TILES
 )
 
