@@ -4,7 +4,17 @@ import textwrap
 from html import escape
 
 from canvas import icon, square, text
-from content import ABOUT, ABOUT_TEXT, EMAIL, LANGUAGE_TILES, STACK, STACK_TEXT, TOP_LANGUAGES
+from content import (
+    ABOUT,
+    ABOUT_TEXT,
+    EMAIL,
+    LANGUAGE_TILES,
+    LEARNING,
+    LEARNING_TITLE,
+    STACK,
+    STACK_TEXT,
+    TOP_LANGUAGES,
+)
 
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 HEAT_GLYPHS = [".", "+=:", "*x+", "%&$", "#@X"]
@@ -39,31 +49,44 @@ def draw_about(canvas, data):
     canvas.save("about", last_baseline + 36, panel + drawing, f"About: {ABOUT_TEXT}")
 
 
-def draw_stack(canvas, data):
-    columns = canvas.pick(3, 7)
-    row_height = canvas.pick(94, 102)
-    height = 66 + math.ceil(len(STACK) / columns) * row_height
-    drawing = canvas.panel(1, 16, canvas.width - 2, height, "~/stack")
-    drawing += canvas.command(54, "$ ls ~/stack")
+def draw_tool(canvas, center, top, name, label, delay, color):
+    size = canvas.pick(12, 14)
 
-    def scrambled_entry(center, y, label):
-        return scrambled_icon(canvas, center, y) + text(
-            center, y + 64, canvas.scramble(len(label)), "m", 14, "middle"
-        )
+    def scrambled_tool():
+        name_noise = canvas.scramble(len(label))
+        return scrambled_icon(canvas, center, top) + text(center, top + 62, name_noise, "m", size, "middle")
 
-    for index, (name, label) in enumerate(STACK):
+    solid = icon(name, round(center - 19, 1), top, 38, color)
+    solid += text(center, top + 62, label, "m", size, "middle")
+    return canvas.morph(delay, solid, scrambled_tool(), scrambled_tool())
+
+
+def draw_tool_group(canvas, title, tools, top, delay, color):
+    columns = canvas.pick(4, 7)
+    column_width = (canvas.width - 2 * canvas.padding) / columns
+    title_end = canvas.padding + len(title) * 8.4 + 12
+    drawing = text(canvas.padding, top, title, "b", 14)
+    drawing += canvas.rule(f"{title_end:.0f}", canvas.width - canvas.padding, top - 4.5)
+    for index, (name, label) in enumerate(tools):
         row, column = divmod(index, columns)
-        center = round(canvas.pick(72 + column * 118, 76 + column * 114.6), 1)
-        y = 84 + row * row_height
-        solid = icon(name, round(center - 19, 1), y, 38, canvas.theme.foreground)
-        solid += text(center, y + 64, label, "m", 14, "middle")
-        drawing += canvas.morph(
-            column * 0.22 + row * canvas.pick(0.3, 0.35),
-            solid,
-            scrambled_entry(center, y, label),
-            scrambled_entry(center, y, label),
+        center = round(canvas.padding + (column + 0.5) * column_width, 1)
+        drawing += draw_tool(
+            canvas, center, top + 20 + row * 86, name, label, delay + column * 0.2 + row * 0.3, color
         )
-    canvas.save("stack", height + 24, drawing, STACK_TEXT)
+    return drawing, 34 + math.ceil(len(tools) / columns) * 86
+
+
+def draw_stack(canvas, data):
+    drawing = canvas.command(54, "$ ls ~/stack")
+    top = 92
+    groups = [(title, tools, canvas.theme.foreground) for title, tools in STACK.items()]
+    groups.append((LEARNING_TITLE, LEARNING, canvas.theme.muted))
+    for index, (title, tools, color) in enumerate(groups):
+        group, height = draw_tool_group(canvas, title, tools, top, index * 0.3, color)
+        drawing += group
+        top += height
+    panel = canvas.panel(1, 16, canvas.width - 2, top - 34, "~/stack")
+    canvas.save("stack", top - 10, panel + drawing, STACK_TEXT)
 
 
 def activity_thresholds(weeks):
@@ -175,14 +198,14 @@ def draw_language_tile(canvas, tile, top):
 
     def caption(fill):
         if not share:
-            return text(x + 10, y + 20, label, "b", 13, fill=fill)
+            return text(x + 10, y + 15, label, "b", 12, fill=fill)
         return text(x + 12, y + 26, label, "b", 16, fill=fill) + text(
             x + 12, y + height - 14, share, "b", share_size, fill=fill
         )
 
     def scrambled_tile():
         if not share:
-            return text(x + 10, y + 20, canvas.scramble(len(label)), "b", 13)
+            return text(x + 10, y + 15, canvas.scramble(len(label)), "b", 12)
         columns = int((width - 8) // 8.4)
         rows = ""
         for row in range((height - 6) // 14):
