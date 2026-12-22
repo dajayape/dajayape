@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Refresh the stats, rebuild the images and push them to the profile.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 git pull -q --ff-only

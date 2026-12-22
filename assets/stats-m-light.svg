@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 956" width="380" height="956" role="img" aria-label="5200 contributions in the last year, current streak 1 days, longest streak 15 days. Top languages: Python, TypeScript, PHP, Dart"><title>5200 contributions in the last year, current streak 1 days, longest streak 15 days. Top languages: Python, TypeScript, PHP, Dart</title><style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;fill:#000;font-size:16px}.m{fill:rgba(0,0,0,0.64)}.b{font-weight:700}
-@keyframes on{from{opacity:0}to{opacity:1}}@keyframes bl{50%{opacity:0}}@keyframes up{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes on{from{opacity:0}to{opacity:1}}@keyframes bl{50%{opacity:0}}
 @keyframes gl{0%,94%,100%{transform:none}95%{transform:translateX(9px)}97%{transform:translateX(-6px)}98%{transform:translateX(3px)}}
-@keyframes tw{50%{opacity:.35}}
-.o{animation:on .45s ease-out both}.c{animation:bl 1.1s steps(1) infinite}.u{animation:up .7s steps(9) both;transform-box:fill-box;transform-origin:bottom}.g{animation:gl 7s steps(1) infinite}.t{animation:tw 4s steps(4) infinite}
+.o{animation:on .45s ease-out both}.c{animation:bl 1.1s steps(1) infinite}.g{animation:gl 7s steps(1) infinite}
 @keyframes px{0%,56%,81%,100%{opacity:1}60%,76%{opacity:0}}@keyframes ga{0%,56%,69%,100%{opacity:0}60%,66%{opacity:1}}@keyframes gb{0%,66%,81%,100%{opacity:0}69%,76%{opacity:1}}
 @keyframes qb{0%,56%{opacity:1;transform:none}60%{opacity:0;transform:none}61%,75%{opacity:0;transform:scaleY(0)}77%{opacity:1;transform:scaleY(0);animation-timing-function:cubic-bezier(.2,.8,.2,1)}91%,100%{opacity:1;transform:none}}
 .x{animation:px 8s linear infinite}.y,.z{opacity:0}.y{animation:ga 8s linear infinite}.z{animation:gb 8s linear infinite}.q{animation:qb 8s linear infinite;transform-box:fill-box;transform-origin:bottom}
