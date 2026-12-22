@@ -14,44 +14,51 @@ PREVIEW_STYLE = (
 )
 
 
-def image_url(filename):
-    is_live = LIVE_URL and filename.startswith(LIVE_CARDS)
-    return f"{LIVE_URL}/api/card?file={filename}" if is_live else f"assets/{filename}"
+def image_url(filename, versions):
+    version = versions[filename]
+    if LIVE_URL and filename.startswith(LIVE_CARDS):
+        return f"{LIVE_URL}/api/card?file={filename}&amp;v={version}"
+    return f"assets/{filename}?v={version}"
 
 
-def picture(name, alt, width="100%"):
+def picture(versions, name, alt, width="100%"):
+    def source(media, suffix):
+        return f'<source media="{media}" srcset="{image_url(f"{name}-{suffix}.svg", versions)}">'
+
     sources = ""
     for screen in NARROW_SCREENS:
-        sources += f'<source media="{screen} and {DARK_SCREEN}" srcset="{image_url(f"{name}-m-dark.svg")}">'
-        sources += f'<source media="{screen}" srcset="{image_url(f"{name}-m-light.svg")}">'
-    sources += f'<source media="{DARK_SCREEN}" srcset="{image_url(f"{name}-dark.svg")}">'
+        sources += source(f"{screen} and {DARK_SCREEN}", "m-dark") + source(screen, "m-light")
+    sources += source(DARK_SCREEN, "dark")
     width_attribute = f' width="{width}"' if width else ""
-    image = f'<img src="{image_url(f"{name}-light.svg")}"{width_attribute} alt="{escape(alt)}">'
+    url = image_url(f"{name}-light.svg", versions)
+    image = f'<img src="{url}"{width_attribute} alt="{escape(alt)}">'
     return f"<picture>{sources}{image}</picture>"
 
 
-def project_card(project):
-    card = picture(project_slug(project), f"{project['name']}: {project['desc']}", None)
+def project_card(versions, project):
+    card = picture(versions, project_slug(project), f"{project['name']}: {project['desc']}", None)
     url = project.get("url")
     return f'<a href="{escape(url)}">{card}</a>' if url else card
 
 
-def render_readme(data):
+def render_readme(data, versions):
     titles = ", ".join(label for _, label in ROLES)
     projects = data["projects"]
-    blocks = [
-        picture("banner", f"Daffa: {titles}. Bandung, Indonesia"),
-        picture("about", ABOUT_TEXT),
-        picture("stack", STACK_TEXT),
-        picture("heatmap", "Contributions in the last year, by day"),
-        picture("stats", f"Contributions by month and streak. {TOP_LANGUAGES}"),
-        picture("projects", "Projects" if projects else "Projects: coming soon"),
+    panels = [
+        ("banner", f"Daffa: {titles}. Bandung, Indonesia"),
+        ("about", ABOUT_TEXT),
+        ("stack", STACK_TEXT),
+        ("heatmap", "Contributions in the last year, by day"),
+        ("stats", f"Contributions by month and streak. {TOP_LANGUAGES}"),
+        ("projects", "Projects" if projects else "Projects: coming soon"),
     ]
+    blocks = [picture(versions, name, alt) for name, alt in panels]
     if projects:
-        blocks.append("<p>" + "".join(project_card(project) for project in projects) + "</p>")
-    contact = picture("contact", f"Email {EMAIL}")
+        cards = "".join(project_card(versions, project) for project in projects)
+        blocks.append(f"<p>{cards}</p>")
+    contact = picture(versions, "contact", f"Email {EMAIL}")
     blocks.append(f'<a href="mailto:{EMAIL}">{contact}</a>')
-    blocks.append(picture("footer", "Connection closed."))
+    blocks.append(picture(versions, "footer", "Connection closed."))
     return "\n\n".join(blocks) + "\n"
 
 

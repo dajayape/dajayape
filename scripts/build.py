@@ -1,5 +1,6 @@
 import argparse
 import json
+from hashlib import sha256
 from pathlib import Path
 
 from banner import draw_banner
@@ -45,6 +46,7 @@ def main():
     data = load_data()
     assets = arguments.output / "assets"
     assets.mkdir(parents=True, exist_ok=True)
+    versions = {}
     for narrow in (False, True):
         for theme in (DARK, LIGHT):
             for draw_section in SECTIONS:
@@ -52,7 +54,8 @@ def main():
                 draw_section(canvas, data)
                 for filename, svg in canvas.files.items():
                     (assets / filename).write_text(svg)
-    readme = render_readme(data)
+                    versions[filename] = sha256(svg.encode()).hexdigest()[:8]
+    readme = render_readme(data, versions)
     (arguments.output / "README.md").write_text(readme)
     (arguments.output / "preview.html").write_text(render_preview(readme))
 

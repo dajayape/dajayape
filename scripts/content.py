@@ -7,7 +7,7 @@ SIGNATURE_BITS = "01000100"
 ABOUT = [
     [
         "Yo, I'm Daffa Jaya Perkasa. I build the whole thing: web, mobile, AI,",
-        "and the servers that keep it all alive.",
+        "firmware, and the servers that keep it all alive.",
     ],
     [
         "No cap, no shortcuts. I only ship what I'd trust with my own data.",
