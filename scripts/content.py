@@ -21,7 +21,8 @@ ROLES = [
     ("code", "Fullstack Developer"),
     ("phone", "Mobile Developer"),
     ("server", "DevOps Engineer"),
-    ("chip", "Machine Learning Engineer"),
+    ("robot", "ML Engineer"),
+    ("chip", "Firmware Engineer"),
 ]
 
 STACK = {
@@ -45,16 +46,19 @@ STACK = {
         ("fastapi", "FastAPI"),
         ("postgresql", "PostgreSQL"),
     ],
-    "mobile & iot": [
+    "mobile": [
         ("flutter", "Flutter"),
         ("kotlin", "Kotlin"),
         ("swift", "Swift"),
         ("android", "Android"),
         ("sqlite", "SQLite"),
+    ],
+    "firmware": [
+        ("espressif", "ESP32"),
+        ("arduino", "Arduino"),
+        ("platformio", "PlatformIO"),
         ("mqtt", "MQTT"),
         ("influxdb", "InfluxDB"),
-        ("espressif", "ESP32"),
-        ("platformio", "PlatformIO"),
     ],
     "devops": [
         ("docker", "Docker"),
@@ -69,7 +73,7 @@ STACK = {
         ("redis", "Redis"),
         ("gnubash", "Bash"),
     ],
-    "machine learning": [
+    "machine-learning": [
         ("pytorch", "PyTorch"),
         ("huggingface", "HuggingFace"),
         ("langchain", "LangChain"),
@@ -142,6 +146,19 @@ ROLE_ICONS = {
         "#.#.#.###.#",
         "#.........#",
         "###########",
+    ],
+    "robot": [
+        ".....#.....",
+        ".....#.....",
+        ".#########.",
+        ".#.......#.",
+        "##.##.##.##",
+        "##.##.##.##",
+        ".#.......#.",
+        ".#.#####.#.",
+        ".#.......#.",
+        ".#########.",
+        "...........",
     ],
     "chip": [
         "..#..#..#..",

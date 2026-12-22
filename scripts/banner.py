@@ -13,6 +13,10 @@ RAIN_STYLE = (
 )
 PIN = "M8 0a8 8 0 0 1 8 8c0 6-8 14-8 14s-8-8-8-14a8 8 0 0 1 8-8zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
 
+ROLE_ICON_SIZE = 22
+ROLE_ICON_GAP = 6
+ROLE_TEXT_SIZE = 12
+
 PIXEL = 4
 BAND_ROWS = 5
 GLITCH_BANDS = (4, 5, 7, 9)
@@ -151,10 +155,64 @@ def draw_portrait(canvas, pixels, left, top):
     return drawing + "</g></g>"
 
 
-def draw_role(canvas, x, y, icon_name, label):
-    shape = bitmap(ROLE_ICONS[icon_name], x, y - 16, 2)
+def draw_role_icon(canvas, x, y, name, delay):
+    def scrambled_icon():
+        return "".join(
+            text(x + ROLE_ICON_SIZE / 2, y + 9 + row * 10, canvas.scramble(3), "b", 11, "middle")
+            for row in range(2)
+        )
+
+    shape = bitmap(ROLE_ICONS[name], x, y, 2)
     pixels = f'<path shape-rendering="crispEdges" fill="{canvas.theme.foreground}" d="{shape}"/>'
-    return pixels + text(x + 30, y, label, "b", 15)
+    return canvas.morph(delay, pixels, scrambled_icon(), scrambled_icon())
+
+
+def draw_inline_role(canvas, x, y, role, delay):
+    name, label = role
+    drawing = draw_role_icon(canvas, round(x), y - 15, name, delay)
+    return drawing + text(round(x) + ROLE_ICON_SIZE + ROLE_ICON_GAP, y, label, "b", ROLE_TEXT_SIZE)
+
+
+def draw_stacked_role(canvas, center, y, role, delay):
+    name, label = role
+    drawing = draw_role_icon(canvas, round(center - ROLE_ICON_SIZE / 2), y - 16, name, delay)
+    for row, word in enumerate(label.split()):
+        drawing += text(round(center), y + 22 + row * 14, word, "b", ROLE_TEXT_SIZE, "middle")
+    return drawing
+
+
+def draw_roles(canvas, left, top):
+    first_count = len(ROLES) // 2 + 1
+    first_row, second_row = ROLES[:first_count], ROLES[first_count:]
+    available = canvas.width - canvas.padding - left
+    delays = [index * 0.25 for index in range(len(ROLES))]
+
+    if canvas.narrow:
+        cell = available / first_count
+        centers = [left + (index + 0.5) * cell for index in range(first_count)]
+        gaps = [left + (index + 1) * cell for index in range(first_count - 1)]
+        roles = [(center, top, role) for center, role in zip(centers, first_row)]
+        roles += [(gap, top + 74, role) for gap, role in zip(gaps, second_row)]
+        draw_one = draw_stacked_role
+    else:
+        def role_width(role):
+            return ROLE_ICON_SIZE + ROLE_ICON_GAP + len(role[1]) * ROLE_TEXT_SIZE * 0.6
+
+        spacing = (available - sum(map(role_width, first_row))) / (first_count - 1)
+        roles, gaps, x = [], [], left
+        for role in first_row:
+            roles.append((x, top, role))
+            x += role_width(role) + spacing
+            gaps.append(x - spacing / 2)
+        roles += [
+            (gap - role_width(role) / 2, top + 34, role) for gap, role in zip(gaps, second_row)
+        ]
+        draw_one = draw_inline_role
+
+    return "".join(
+        canvas.reveal(0.6 + delay, draw_one(canvas, x, y, role, delay))
+        for (x, y, role), delay in zip(roles, delays)
+    )
 
 
 def draw_location(canvas, x, y):
@@ -170,13 +228,9 @@ def draw_banner(canvas, data):
     drawing += draw_digits(canvas, left, top + 16, canvas.pick(7, 10))
 
     roles_top = top + canvas.pick(140, 174)
-    columns = canvas.pick(1, 2)
-    for index, (icon_name, label) in enumerate(ROLES):
-        row, column = divmod(index, columns)
-        role = draw_role(canvas, left + column * 226, roles_top + row * 32, icon_name, label)
-        drawing += canvas.reveal(0.6 + index * 0.2, role)
+    drawing += draw_roles(canvas, left, roles_top)
 
-    location_top = roles_top + canvas.pick(138, 79)
+    location_top = roles_top + canvas.pick(146, 79)
     drawing += draw_location(canvas, left, location_top)
     titles = ", ".join(label for _, label in ROLES)
     canvas.save(
