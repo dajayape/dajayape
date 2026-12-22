@@ -48,7 +48,7 @@ def draw_about(canvas, data):
 
 
 def draw_tool(canvas, center, top, name, label, delay):
-    size = canvas.pick(12, 14)
+    size = canvas.pick(12, 13)
 
     def scrambled_tool():
         name_noise = canvas.scramble(len(label))
@@ -59,29 +59,30 @@ def draw_tool(canvas, center, top, name, label, delay):
     return canvas.morph(delay, solid, scrambled_tool(), scrambled_tool())
 
 
-def draw_tool_group(canvas, title, tools, top, delay):
-    columns = canvas.pick(4, 7)
-    column_width = (canvas.width - 2 * canvas.padding) / columns
-    title_end = canvas.padding + len(title) * 8.4 + 12
-    drawing = text(canvas.padding, top, title, "b", 14)
-    drawing += canvas.rule(f"{title_end:.0f}", canvas.width - canvas.padding, top - 4.5)
+def draw_tool_group(canvas, title, tools, left, top, width, delay):
+    title_end = left + len(title) * 8.4 + 12
+    drawing = text(left, top, title, "b", 14)
+    drawing += canvas.rule(f"{title_end:.0f}", left + width, top - 4.5)
     for index, (name, label) in enumerate(tools):
-        row, column = divmod(index, columns)
-        center = round(canvas.padding + (column + 0.5) * column_width, 1)
-        icon_top = top + 20 + row * 86
-        drawing += draw_tool(canvas, center, icon_top, name, label, delay + column * 0.2 + row * 0.3)
-    return drawing, 34 + math.ceil(len(tools) / columns) * 86
+        center = round(left + (index + 0.5) * width / len(tools), 1)
+        drawing += draw_tool(canvas, center, top + 20, name, label, delay + index * 0.2)
+    return drawing
 
 
 def draw_stack(canvas, data):
+    columns = canvas.pick(1, 2)
+    gutter = 38
+    group_height = 122
+    width = (canvas.width - 2 * canvas.padding - gutter * (columns - 1)) / columns
     drawing = canvas.command(54, "$ ls ~/stack")
-    top = 92
     for index, (title, tools) in enumerate(STACK.items()):
-        group, height = draw_tool_group(canvas, title, tools, top, index * 0.3)
-        drawing += group
-        top += height
-    panel = canvas.panel(1, 16, canvas.width - 2, top - 34, "~/stack")
-    canvas.save("stack", top - 10, panel + drawing, STACK_TEXT)
+        row, column = divmod(index, columns)
+        left = canvas.padding + column * (width + gutter)
+        top = 92 + row * group_height
+        drawing += draw_tool_group(canvas, title, tools, left, top, width, row * 0.5 + column * 0.8)
+    bottom = 92 + math.ceil(len(STACK) / columns) * group_height
+    panel = canvas.panel(1, 16, canvas.width - 2, bottom - 32, "~/stack")
+    canvas.save("stack", bottom - 8, panel + drawing, STACK_TEXT)
 
 
 def activity_thresholds(weeks):
