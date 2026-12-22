@@ -69,19 +69,21 @@ STACK_TEXT = "Stack. " + ". ".join(
 )
 
 LANGUAGE_TILES = [
-    dict(x=20, y=24, width=290, height=120, shade=0, label="Python", usage="machine learning, backend", texture="#@%&"),
-    dict(x=20, y=148, width=150, height=88, shade=1, label="TypeScript", usage="web apps", texture="<>/="),
-    dict(x=174, y=148, width=136, height=88, shade=2, label="JavaScript", usage="web", texture="+=x"),
-    dict(x=314, y=24, width=101, height=108, shade=1, label="Go", usage="services", texture="*+x"),
-    dict(x=419, y=24, width=102, height=108, shade=2, label="PHP", usage="Laravel", texture="$?>"),
-    dict(x=314, y=136, width=101, height=30, shade=3, label="Dart", usage="", texture=""),
-    dict(x=419, y=136, width=102, height=30, shade=3, label="Kotlin", usage="", texture=""),
-    dict(x=314, y=170, width=101, height=30, shade=4, label="Swift", usage="", texture=""),
-    dict(x=419, y=170, width=102, height=30, shade=4, label="SQL", usage="", texture=""),
-    dict(x=314, y=204, width=101, height=32, shade=4, label="C++", usage="", texture=""),
-    dict(x=419, y=204, width=102, height=32, shade=4, label="Bash", usage="", texture=""),
+    dict(x=20, y=24, width=178, height=125, shade=0, label="PHP", share="28%", usage="Laravel", texture="$?>"),
+    dict(x=202, y=24, width=165, height=125, shade=1, label="Python", share="26%", usage="machine learning", texture="#@%&"),
+    dict(x=20, y=153, width=200, height=83, shade=1, label="TypeScript", share="21%", usage="web apps", texture="<>/="),
+    dict(x=224, y=153, width=143, height=83, shade=2, label="Dart", share="15%", usage="mobile apps", texture="*+x"),
+    dict(x=371, y=24, width=150, height=27, shade=3, label="JavaScript", share="4%", usage="", texture=""),
+    dict(x=371, y=55, width=150, height=27, shade=3, label="C++", share="4%", usage="", texture=""),
+    dict(x=371, y=86, width=150, height=27, shade=4, label="Go", share="1%", usage="", texture=""),
+    dict(x=371, y=117, width=150, height=26, shade=4, label="SQL", share="1%", usage="", texture=""),
+    dict(x=371, y=147, width=150, height=27, shade=4, label="Kotlin", share="<1%", usage="", texture=""),
+    dict(x=371, y=178, width=150, height=27, shade=4, label="Bash", share="<1%", usage="", texture=""),
+    dict(x=371, y=209, width=150, height=27, shade=4, label="Swift", share="<1%", usage="", texture=""),
 ]
-TOP_LANGUAGES = "Languages: " + ", ".join(tile["label"] for tile in LANGUAGE_TILES)
+TOP_LANGUAGES = "Languages by code size: " + ", ".join(
+    f"{tile['label']} {tile['share']}" for tile in LANGUAGE_TILES
+)
 
 DIGITS = {
     "0": [".###."] * 2 + ["##.##"] * 8 + [".###."] * 2,

@@ -188,13 +188,13 @@ def draw_language_tile(canvas, tile, top):
     if canvas.narrow:
         x, width = round(16 + (x - 20) * 0.695), round(width * 0.695)
     y, height = top + tile["y"], tile["height"]
-    label, usage, shade = tile["label"], tile["usage"], tile["shade"]
+    label, usage, shade = f"{tile['label']} {tile['share']}", tile["usage"], tile["shade"]
     label_size = canvas.pick(12, 16)
-    usage_size = canvas.pick(11, 14)
+    usage_size = canvas.pick(10, 14)
 
     def caption(fill):
         if not usage:
-            return text(x + 10, y + height / 2 + 4, label, "b", canvas.pick(12, 13), fill=fill)
+            return text(x + 10, y + height / 2 + 4, label, "b", canvas.pick(11, 13), fill=fill)
         return text(x + 12, y + 26, label, "b", label_size, fill=fill) + text(
             x + 12, y + height - 14, usage, "", usage_size, fill=fill
         )
@@ -202,7 +202,7 @@ def draw_language_tile(canvas, tile, top):
     def scrambled_tile():
         if not usage:
             noise = canvas.scramble(len(label))
-            return text(x + 10, y + height / 2 + 4, noise, "b", canvas.pick(12, 13))
+            return text(x + 10, y + height / 2 + 4, noise, "b", canvas.pick(11, 13))
         columns = int((width - 8) // 8.4)
         rows = ""
         for row in range((height - 6) // 14):
@@ -223,7 +223,7 @@ def draw_language_tile(canvas, tile, top):
 
 def draw_languages(canvas, top):
     drawing = canvas.panel(1, top, canvas.pick(canvas.width - 2, 540), 288, "~/languages")
-    drawing += canvas.command(top + 38, "$ ./languages --by use")
+    drawing += canvas.command(top + 38, "$ ./languages --by size")
     for index, tile in enumerate(LANGUAGE_TILES):
         drawing += canvas.morph(index * 0.3, *draw_language_tile(canvas, tile, top + 34))
     return drawing
