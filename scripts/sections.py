@@ -15,6 +15,12 @@ WAVE_FPS = 15
 WAVE_ROWS = 10
 
 
+def scrambled_icon(canvas, center, top):
+    return "".join(
+        text(center, top + 11 + row * 12, canvas.scramble(5), "b", 13, "middle") for row in range(3)
+    )
+
+
 def draw_about(canvas, data):
     size = canvas.pick(15, 17)
     line_height = canvas.pick(24, 28)
@@ -40,11 +46,10 @@ def draw_stack(canvas, data):
     drawing = canvas.panel(1, 16, canvas.width - 2, height, "~/stack")
     drawing += canvas.command(54, "$ ls ~/stack")
 
-    def scrambled_icon(center, y, label):
-        rows = "".join(
-            text(center, y + 11 + row * 12, canvas.scramble(5), "b", 13, "middle") for row in range(3)
+    def scrambled_entry(center, y, label):
+        return scrambled_icon(canvas, center, y) + text(
+            center, y + 64, canvas.scramble(len(label)), "m", 14, "middle"
         )
-        return rows + text(center, y + 64, canvas.scramble(len(label)), "m", 14, "middle")
 
     for index, (name, label) in enumerate(STACK):
         row, column = divmod(index, columns)
@@ -55,8 +60,8 @@ def draw_stack(canvas, data):
         drawing += canvas.morph(
             column * 0.22 + row * canvas.pick(0.3, 0.35),
             solid,
-            scrambled_icon(center, y, label),
-            scrambled_icon(center, y, label),
+            scrambled_entry(center, y, label),
+            scrambled_entry(center, y, label),
         )
     canvas.save("stack", height + 24, drawing, STACK_TEXT)
 
@@ -296,16 +301,27 @@ def draw_projects(canvas, data):
         draw_project_card(canvas, project, index)
 
 
-def draw_email(canvas, data):
-    if canvas.narrow:
-        return
-    drawing = (
-        f'<rect x="1" y="1" width="278" height="50" fill="none" stroke="{canvas.theme.muted}"'
-        ' shape-rendering="crispEdges"/>'
+def draw_contact(canvas, data):
+    icon_top = 76
+    icon_size = 38
+    size = canvas.pick(17, 20)
+    baseline = 101
+    email_left = canvas.padding + icon_size + 18
+    center = canvas.padding + icon_size / 2
+    drawing = canvas.panel(1, 16, canvas.width - 2, 120, "~/contact")
+    drawing += canvas.command(54, "$ ./contact --email")
+    drawing += canvas.morph(
+        0.4,
+        icon("gmail", canvas.padding, icon_top, icon_size, canvas.theme.foreground),
+        scrambled_icon(canvas, center, icon_top),
+        scrambled_icon(canvas, center, icon_top),
     )
-    drawing += icon("gmail", 24, 14, 24, canvas.theme.foreground)
-    drawing += text(64, 32, EMAIL, "b")
-    canvas.save("email", 52, drawing, f"Email {EMAIL}", 280)
+    drawing += text(email_left, baseline, EMAIL, "b", size)
+    cursor_x = email_left + len(EMAIL) * size * 0.6 + 8
+    drawing += canvas.cursor(f"{cursor_x:.0f}", baseline - 15)
+    if not canvas.narrow:
+        drawing += text(canvas.width - canvas.padding, baseline, "say hi ->", "m", 16, "end")
+    canvas.save("contact", 144, drawing, f"Email {EMAIL}")
 
 
 def wave_row(row, columns, wavelength, phase):

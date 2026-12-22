@@ -7,7 +7,7 @@ from canvas import DARK, LIGHT, ROOT, Canvas
 from readme import render_preview, render_readme
 from sections import (
     draw_about,
-    draw_email,
+    draw_contact,
     draw_footer,
     draw_heatmap,
     draw_projects,
@@ -22,7 +22,7 @@ SECTIONS = [
     draw_heatmap,
     draw_stats,
     draw_projects,
-    draw_email,
+    draw_contact,
     draw_footer,
 ]
 

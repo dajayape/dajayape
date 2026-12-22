@@ -19,12 +19,11 @@ def image_url(filename):
     return f"{LIVE_URL}/api/card?file={filename}" if is_live else f"assets/{filename}"
 
 
-def picture(name, alt, width="100%", has_narrow=True):
+def picture(name, alt, width="100%"):
     sources = ""
-    if has_narrow:
-        for screen in NARROW_SCREENS:
-            sources += f'<source media="{screen} and {DARK_SCREEN}" srcset="{image_url(f"{name}-m-dark.svg")}">'
-            sources += f'<source media="{screen}" srcset="{image_url(f"{name}-m-light.svg")}">'
+    for screen in NARROW_SCREENS:
+        sources += f'<source media="{screen} and {DARK_SCREEN}" srcset="{image_url(f"{name}-m-dark.svg")}">'
+        sources += f'<source media="{screen}" srcset="{image_url(f"{name}-m-light.svg")}">'
     sources += f'<source media="{DARK_SCREEN}" srcset="{image_url(f"{name}-dark.svg")}">'
     width_attribute = f' width="{width}"' if width else ""
     image = f'<img src="{image_url(f"{name}-light.svg")}"{width_attribute} alt="{escape(alt)}">'
@@ -50,8 +49,8 @@ def render_readme(data):
     ]
     if projects:
         blocks.append("<p>" + "".join(project_card(project) for project in projects) + "</p>")
-    email = picture("email", f"Email {EMAIL}", "280", has_narrow=False)
-    blocks.append(f'<p align="center"><a href="mailto:{EMAIL}">{email}</a></p>')
+    contact = picture("contact", f"Email {EMAIL}")
+    blocks.append(f'<a href="mailto:{EMAIL}">{contact}</a>')
     blocks.append(picture("footer", "Connection closed."))
     return "\n\n".join(blocks) + "\n"
 
