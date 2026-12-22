@@ -6,7 +6,7 @@ SIGNATURE_BITS = "01000100"
 
 ABOUT = [
     [
-        "Yo, I'm Daffa Jaya Perkasa. I build the whole thing: web, mobile, ML,",
+        "Yo, I'm Daffa Jaya Perkasa. I build the whole thing: web, mobile, AI,",
         "and the servers that keep it all alive.",
     ],
     [
@@ -21,7 +21,7 @@ ROLES = [
     ("code", "Full-Stack Developer"),
     ("phone", "Mobile Developer"),
     ("server", "DevOps Engineer"),
-    ("robot", "Machine Learning Engineer"),
+    ("robot", "AI Engineer"),
     ("chip", "Firmware Engineer"),
 ]
 
@@ -50,7 +50,7 @@ STACK = {
         ("amazonwebservices", "AWS"),
         ("githubactions", "CI/CD"),
     ],
-    "machine-learning": [
+    "ai": [
         ("pytorch", "PyTorch"),
         ("huggingface", "Hugging Face"),
         ("langchain", "LangChain"),
@@ -64,7 +64,7 @@ STACK = {
     ],
 }
 STACK_TEXT = "Stack. " + ". ".join(
-    f"{title.replace('-', ' ').capitalize().replace('Devops', 'DevOps')}: {', '.join(label for _, label in tools)}"
+    f"{title.replace('-', ' ').capitalize().replace('Devops', 'DevOps').replace('Ai', 'AI')}: {', '.join(label for _, label in tools)}"
     for title, tools in STACK.items()
 )
 

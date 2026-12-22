@@ -206,11 +206,24 @@ def draw_roles(canvas, left, top):
                 x += role_width(role) + spacing
             return placed
 
-        first_width = sum(map(role_width, first_row))
-        second_width = sum(map(role_width, second_row)) + ROLE_SPACING * (len(second_row) - 1)
-        spacing = (available - first_width) / (first_count - 1)
-        roles = place_row(first_row, left, top, spacing)
-        roles += place_row(second_row, left + (available - second_width) / 2, top + 34, ROLE_SPACING)
+        def place_in_gaps(row, y):
+            edges = [x + role_width(role) + spacing / 2 for x, _, role in first_placed]
+            return [(edge - role_width(role) / 2, y, role) for edge, role in zip(edges, row)]
+
+        def overlaps(placed):
+            return any(
+                x + role_width(role) + ROLE_SPACING > next_x
+                for (x, _, role), (next_x, _, _) in zip(placed, placed[1:])
+            )
+
+        spacing = (available - sum(map(role_width, first_row))) / (first_count - 1)
+        first_placed = place_row(first_row, left, top, spacing)
+        second_placed = place_in_gaps(second_row, top + 34)
+        if overlaps(second_placed):
+            second_width = sum(map(role_width, second_row)) + ROLE_SPACING * (len(second_row) - 1)
+            start = left + (available - second_width) / 2
+            second_placed = place_row(second_row, start, top + 34, ROLE_SPACING)
+        roles = first_placed + second_placed
         draw_one = draw_inline_role
 
     return "".join(
