@@ -6,10 +6,13 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT=sys.argv[1] if len(sys.argv)>1 else ROOT
 SEEK=float(sys.argv[2]) if len(sys.argv)>2 else None
 D=json.load(open(ROOT+'/scripts/data.json'))
-W=840; M=False # M: narrow layout, 380 wide, drawn for phones and GitHub's tablet column
+W=846; M=False # 846 is GitHub's README column: drawn 1:1, so pixels stay sharp
+# # M: narrow layout, 380 wide, drawn for phones and GitHub's tablet column
 PAD=lambda: 16 if M else 24
-TH={'dark':dict(bg='#000',fg='#fff',mid='#9a9a9a',line='#3a3a3a',g=['#fff','#c4c4c4','#8a8a8a','#4a4a4a','#2c2c2c']),
-    'light':dict(bg='#fff',fg='#000',mid='#5c5c5c',line='#c4c4c4',g=['#000','#3a3a3a','#6a6a6a','#b4b4b4','#dcdcdc'])}
+w=lambda a:f'rgba(255,255,255,{a})'
+k=lambda a:f'rgba(0,0,0,{a})'
+TH={'dark':dict(bg='#000',fg='#fff',mid=w(.62),line=w(.2),none=w(.07),g=['#fff',w(.74),w(.5),w(.27),w(.14)]),
+    'light':dict(bg='#fff',fg='#000',mid=k(.64),line=k(.22),none=k(.07),g=['#000',k(.76),k(.58),k(.28),k(.14)])}
 FONT="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
 def dl(s): return f'animation-delay:{s-(SEEK or 0):.2f}s'
 def svg(name,h,body,t,label,w=None):
@@ -26,7 +29,7 @@ def svg(name,h,body,t,label,w=None):
 {pause}@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}'''
     os.makedirs(OUT+'/assets',exist_ok=True)
     mode='dark' if t is TH['dark'] else 'light'
-    open(f'{OUT}/assets/{name}{"-m" if M else ""}-{mode}.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{X(label)}"><title>{X(label)}</title><style>{css}</style><rect width="{w}" height="{h}" fill="{t["bg"]}"/>{body}</svg>')
+    open(f'{OUT}/assets/{name}{"-m" if M else ""}-{mode}.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{X(label)}"><title>{X(label)}</title><style>{css}</style>{body}</svg>')
 def T(x,y,s,c='',size=None,anchor='',extra=''):
     st=(f'font-size:{size}px;' if size else '')+extra
     return f'<text x="{x}" y="{y}" class="{c}"'+(f' style="{st}"' if st else '')+(f' text-anchor="{anchor}"' if anchor else '')+f' xml:space="preserve">{X(s)}</text>'
@@ -37,8 +40,8 @@ def morph(d,solid,a,b,cls='x'):
     """solid art that breaks into ASCII frames a, b and re-forms, every 8s; d shifts its place in the loop"""
     st=dl(-5.7+d); return f'<g class="{cls}" style="{st}">{solid}</g><g class="y" style="{st}">{a}</g><g class="z" style="{st}">{b}</g>'
 def box(x,y,w,h,title,t):
-    tw=len(title)*9.7+16
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{t["line"]}" stroke-width="2"/><rect x="{x+16}" y="{y-10}" width="{tw}" height="20" fill="{t["bg"]}"/>'+T(x+24,y+5,title,'b')
+    x+=.5 if x%1==0 else 0; y+=.5; w-=1; h-=1; tw=len(title)*9.7+16
+    return f'<path d="M{x+16} {y}H{x}V{y+h}H{x+w}V{y}H{x+16+tw:.0f}" fill="none" stroke="{t["line"]}"/>'+T(x+24,y+5,title,'b')
 def icon(n,x,y,s,fill):
     p=re.search(r' d="([^"]+)"',open(f'{ROOT}/assets/icons/{n}.svg').read()).group(1)
     return f'<path transform="translate({x} {y}) scale({s/24})" fill="{fill}" d="{p}"/>'
@@ -66,38 +69,46 @@ def name(t,ox,oy,P):
             x,Y=round(ox+c*P,1),round(oy+y*P,1)
             if (c,y) in lit:
                 b=B[r.randrange(K)]
-                b[0]+=f'<rect class="w c{c}" x="{x}" y="{Y}" width="{P*.9:.1f}" height="{P*.9:.1f}"/>'
+                b[0]+=f'<rect class="w c{c}" x="{x}" y="{Y}" width="{P-1}" height="{P-1}"/>'
                 for k in (1,2): b[k]+=f'<text x="{x+P*.45:.1f}" y="{Y+P*.9:.1f}" text-anchor="middle">{X(r.choice("#%@&$*+=/<>01X"))}</text>'
-            elif r.random()<.3:
-                o+=f'<text class="n" style="{dl(-r.random()*5)};fill:{t["line"]}" x="{x+P*.45:.1f}" y="{Y+P*.8:.1f}" text-anchor="middle">{r.choice("01+:/.x-")}</text>'
     for i,(a,b,c) in enumerate(B): o+=morph(i*.9/K,f'<g fill="{t["fg"]}">{a}</g>',b,c)
     return o
 def rain():
     """ASCII rain behind the hood; every column falls at its own speed."""
-    r=random.Random(23); o='<style>@keyframes rn{from{transform:translateY(-190px)}to{transform:translateY(290px)}}.r{animation:rn linear infinite}.r text{fill:#fff;font-size:12px}</style>'
+    r=random.Random(23); o='<style>@keyframes rn{from{transform:translateY(-190px)}to{transform:translateY(290px)}}.r{animation:rn linear infinite}.r text{font-size:12px}</style>'
     for c in range(20):
         n=r.randrange(6,14); d=r.uniform(4.5,10)
         o+=f'<g class="r" style="animation-duration:{d:.1f}s;{dl(-r.random()*d)}">'+''.join(f'<text x="{4+c*14}" y="{12+k*13}" opacity="{.06+.5*((k+1)/n)**2:.2f}">{X(r.choice("01<>/#$%+=*:"))}</text>' for k in range(n))+'</g>'
     return o
 def portrait(t,ox,oy):
-    b=f'<g transform="translate({ox} {oy})"><rect width="280" height="280" fill="#000"/><clipPath id="p"><rect width="280" height="280"/></clipPath><g clip-path="url(#p)">'+rain()
-    sil=''
-    for y,row in enumerate(D['portrait']): # black silhouette keeps the rain behind the figure
-        on=[x for x,ch in enumerate(row) if ch!='0']
-        if on: sil+=f'M{on[0]*5} {y*5}h{(on[-1]-on[0]+1)*5}v5.5h-{(on[-1]-on[0]+1)*5}z'
-    b+=f'<path d="{sil}" fill="#000"/>'
-    sh=['','#333','#6e6e6e','#b0b0b0','#fff']
+    """Pixel portrait on a transparent page: rain only outside the figure, everything fades out at the bottom."""
+    C=4; n=len(D['portrait']); S=n*C; sil=''
+    span=[[x for x,ch in enumerate(row) if ch!='0'] for row in D['portrait']]
+    med=lambda v: sorted(v)[len(v)//2]
+    for y in range(n): # smoothed outline of the figure
+        near=[o for o in span[max(0,y-3):y+4] if o]
+        if span[y]: a,e=med([o[0] for o in near]),med([o[-1] for o in near])+1; sil+=f'M{a*C} {y*C}h{(e-a)*C}v{C}H{a*C}z'
+    b=f'<g transform="translate({ox} {oy})"><defs><linearGradient id="fd" x2="0" y2="1"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="{S}" height="{S}"><rect width="{S}" height="{S}" fill="url(#fd)"/></mask><clipPath id="out"><path clip-rule="evenodd" d="M0 0H{S}V{S}H0z{sil}"/></clipPath></defs><g mask="url(#mk)"><g clip-path="url(#out)">{rain()}</g>'
+    dark=t is TH['dark']
+    if not dark: b+=f'<path d="{sil}" fill="#000" shape-rendering="crispEdges"/>'
+    sh=['']+[f'rgba(255,255,255,{a})' for a in (.2,.42,.7,1)]
     for band in range(14):
         paths={}
-        for y in range(band*4,band*4+4):
-            for x,ch in enumerate(D['portrait'][y]):
-                if ch!='0': paths.setdefault(int(ch),[]).append(sq(x*5,y*5,5))
-        g=''.join(f'<path fill="{sh[k]}" d="{"".join(v)}"/>' for k,v in sorted(paths.items()))
-        if band in(3,5,6,9): g=f'<g class="g" style="{dl(3+band*.03)}">{g}</g>'
+        for y in range(band*5,band*5+5):
+            row=D['portrait'][y]; x=0
+            if not dark: # rim light would eat into the hood on a white page: keep the mask, drop the edges, dim the folds
+                o=span[y] or [0]; row=''.join(ch if 15<=y<=49 and 17<=i<=40 else '0' if i<o[0]+5 or i>o[-1]-5 else min(ch,'1') for i,ch in enumerate(row))
+            while x<n:
+                e=x
+                while e<n and row[e]==row[x]: e+=1
+                if row[x]!='0': paths[int(row[x])]=paths.get(int(row[x]),'')+f'M{x*C} {y*C}h{(e-x)*C}v{C}h-{(e-x)*C}z'
+                x=e
+        g=''.join(f'<path shape-rendering="crispEdges" fill="{sh[k]}" d="{v}"/>' for k,v in sorted(paths.items()))
+        if band in(4,5,7,9): g=f'<g class="g" style="{dl(3+band*.03)}">{g}</g>'
         b+=f'<g class="o" style="{dl(.1+band*.07)}">{g}</g>'
-    return b+f'</g><rect width="280" height="280" fill="none" stroke="{t["line"]}" stroke-width="2"/></g>'
+    return b+'</g></g>'
 def banner(t):
-    if M: b=portrait(t,50,16); x0,y0,P=16,328,7.4
+    if M: b=portrait(t,50,16); x0,y0,P=16,322,7
     else: b=portrait(t,24,24); x0,y0,P=336,42,10
     b+=T(x0,y0,'$ whoami','m')+name(t,x0,y0+16,P)
     y=y0+(140 if M else 174)
@@ -136,8 +147,8 @@ def heatmap(t):
     b=box(1,16,W-2,h,'~/contributions',t)+T(PAD(),54,'$ ./contributions --by day','m')
     if not M: b+=T(W-24,54,'synced '+D['as_of'],'m',14,'end')
     act=sorted(n for w in D['weeks'] for _,n in w if n); q=[act[len(act)*k//4] for k in (1,2,3)] if act else [1,2,3]
-    empty='#1c1c1c' if t is TH['dark'] else '#e9e9e9'; fill=[empty]+[t['g'][k] for k in (3,2,1,0)]
-    pit=12.9 if M else 14.9; cs=10.4 if M else 12; last=None; lx=-99
+    empty=t['none']; fill=[empty]+[t['g'][k] for k in (3,2,1,0)]
+    pit=13 if M else 15; cs=11 if M else 12; last=None; lx=-99
     for c,w in enumerate(D['weeks']):
         k,cc=divmod(c,per); oy=k*128; x=round((16 if M else 26)+cc*pit,1); m=w[0][0][5:7]
         if cc==0: last=None; lx=-99
@@ -152,14 +163,14 @@ def heatmap(t):
                 so[lv]=so.get(lv,'')+sq(x,round(y,1),cs)
                 ch=lambda: T(round(x+cs/2,1),round(y+cs*.9,1),RND.choice(['.','+=:','*x+','%&$','#@X'][lv]),'b' if lv else 'm',cs+2,'middle')
                 a+=ch(); z+=ch()
-            if so: b+=morph(c*.085+half*.25,''.join(f'<path fill="{fill[k]}" d="{v}"/>' for k,v in sorted(so.items())),a,z)
+            if so: b+=morph(c*.085+half*.25,''.join(f'<path shape-rendering="crispEdges" fill="{fill[k]}" d="{v}"/>' for k,v in sorted(so.items())),a,z)
     svg('heatmap',h+24,b,t,f"{D['total']} contributions in the last year, shown by day")
 def stats(t):
     b=box(1,16,W-2,308,'~/contributions',t)+T(PAD(),54,'$ ./contributions --by month','m')+'<g transform="translate(0 36)">'
-    b+=f'<path d="M{PAD()} 250H{W-PAD()}" stroke="{t["line"]}" stroke-width="2"/>'
+    b+=f'<path d="M{PAD()} 250H{W-PAD()}" stroke="{t["line"]}" shape-rendering="crispEdges"/>'
     unit=max(1,-(-max(v for _,v in D['months'])//18)) # tallest bar is 18 blocks
     for i,(m,v) in enumerate(D['months']):
-        bw,gx,fs=(21,29.2,11) if M else (48,65,13); x=round((17 if M else 36)+i*gx,1); n=-(-v//unit); top=246-n*10
+        bw,gx,fs=(21,29.2,11) if M else (48,65,13); x=round((17 if M else 42)+i*gx,1); n=-(-v//unit); top=246-n*10
         p=''.join(f'M{x} {246-(k+1)*10}h{bw}v8h-{bw}z' for k in range(n))
         art=lambda: ''.join(T(x+bw/2,246-k*10,junk(3 if M else 6),'b',fs,'middle') for k in range(n))
         if n: b+=morph(i*.16,f'<path fill="{t["fg"]}" d="{p}"/>',art(),art(),'q')
@@ -187,7 +198,7 @@ def stats(t):
     for i,(v,l) in enumerate([(f"{D['total']:,}",'contributions'),(str(D['current']),'current streak, days'),(str(D['longest']),'longest streak, days')]):
         y=sy+88+i*76; bar=lambda: T(sx,y,junk(11),'b',34)
         b+=morph(.6+i*.5,T(sx,y,v,'b',34),bar(),bar())+T(sx,y+22,l,'m',14)
-        if i: b+=f'<path d="M{sx} {y-40}H{W-PAD()}" stroke="{t["line"]}" stroke-width="2"/>'
+        if i: b+=f'<path d="M{sx} {y-40}H{W-PAD()}" stroke="{t["line"]}" shape-rendering="crispEdges"/>'
     svg('stats',sy+296,b,t,f"{D['total']} contributions in the last year, current streak {D['current']} days, longest streak {D['longest']} days. Top languages: Python, TypeScript, PHP, Dart")
 # projects.json: [{"name": "...", "desc": "...", "stack": ["Go", "Next.js"], "url": "https://..."}]
 PROJ=json.load(open(ROOT+'/projects.json'))
@@ -198,9 +209,8 @@ def projects(t):
         ls=['Picking the ones to open source.','Coming soon.'] if M else ['Picking the ones to open source. Coming soon.']; fs=15 if M else 17; e=92+24*(len(ls)-1)
         b=box(1,16,W-2,e+20,'~/projects',t)+T(PAD(),56,'$ ls ~/projects','m')+''.join(T(PAD(),92+i*24,l,size=fs) for i,l in enumerate(ls))
         svg('projects',e+44,b+f'<rect class="c" x="{PAD()+len(ls[-1])*fs*.6+8:.0f}" y="{e-15}" width="10" height="18" fill="{t["fg"]}"/>',t,'Projects: coming soon'); return
-    b=f'<path d="M0 24H{W}" stroke="{t["line"]}" stroke-width="2"/><rect x="16" y="10" width="113" height="28" fill="{t["bg"]}"/>'+T(24,29,'~/projects','b')
     c=f'{n} project'+'s'*(n>1); w=len(c)*8.5+16
-    b+=f'<rect x="{W-16-w}" y="10" width="{w}" height="28" fill="{t["bg"]}"/>'+T(W-24,29,c,'m',14,'end')
+    b=f'<path d="M0 24.5H16M129 24.5H{W-16-w:.0f}M{W-16} 24.5H{W}" stroke="{t["line"]}"/>'+T(24,29,'~/projects','b')+T(W-24,29,c,'m',14,'end')
     svg('projects',44,b,t,'Projects')
     for k,p in enumerate(PROJ):
         x=1 if M else 1+k%2*7  # outer edges line up with the full-width panels
@@ -211,7 +221,7 @@ def projects(t):
         svg(slug(p),158,b,t,p['name']+': '+p['desc'],380 if M else 420)
 EMAIL='dajayape@gmail.com'
 def social(t):
-    svg('email',52,f'<rect x="1" y="1" width="278" height="50" fill="none" stroke="{t["fg"]}" stroke-width="2"/>'+icon('gmail',24,14,24,t['fg'])+T(64,32,EMAIL,'b'),t,'Email '+EMAIL,280)
+    svg('email',52,f'<rect x="1" y="1" width="278" height="50" fill="none" stroke="{t["mid"]}" shape-rendering="crispEdges"/>'+icon('gmail',24,14,24,t['fg'])+T(64,32,EMAIL,'b'),t,'Email '+EMAIL,280)
 def footer(t):
     """A sea of ASCII: 24 frames of overlapping waves, denser toward the solid band."""
     N,R,C=48,10,(45 if M else 100); fps=15; ramp=' .:-=+*#%@'; tau=2*math.pi
@@ -229,13 +239,13 @@ def footer(t):
                 row+=ramp[max(0,min(9,int(v*10)))]
             b+=f'<text x="0" y="{58+y*12}" textLength="{W}" xml:space="preserve">{X(row)}</text>'
         b+='</g>'
-    b+=f'<rect y="170" width="{W}" height="56" fill="{t["fg"]}"/>'+T(PAD(),205,'Connection closed.','b',18,extra=f'fill:{t["bg"]}')
-    svg('footer',226,b,t,'Connection closed.')
-for W,M in ((840,False),(380,True)):
+    b+=T(PAD(),200,'Connection closed.','b',18)
+    svg('footer',214,b,t,'Connection closed.')
+for W,M in ((846,False),(380,True)):
     for t in TH.values():
         for f in (banner,about,stack,heatmap,stats,projects,footer)+(() if M else (social,)):
             RND.seed(5); f(t) # same noise every build, so daily commits stay small
-W,M=840,False
+W,M=846,False
 # Phones, and 768-1011px where GitHub puts the sidebar beside a narrow README, get the narrow drawing.
 NARROW=['(max-width: 600px)','(min-width: 768px) and (max-width: 1011px)']
 def pic(n,alt,w='100%'):
@@ -253,7 +263,7 @@ def readme():
     r.append(f'<p align="center"><a href="mailto:{EMAIL}">'+pic('email','Email '+EMAIL,'280')+'</a></p>')
     r.append(pic('footer','Connection closed.')); return '\n\n'.join(r)+'\n'
 md=readme(); open(OUT+'/README.md','w').write(md)
-def pane(m):
+def pane(m,c=None):
     h=re.sub(r'<source media="[^"]*prefers-color-scheme: dark\)" srcset="[^"]*">','',md)
-    return f'<main class="{m}">'+h.replace('-light.svg',f'-{m}.svg').replace('\n\n<','\n<div></div><')+'</main>'
-open(OUT+'/preview.html','w').write('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>README preview</title><style>body{margin:0}main{padding:32px max(16px,calc(50% - 423px))}main img{max-width:100%;vertical-align:top}main div{height:16px}main p{margin:0}@media(min-width:768px) and (max-width:1011px){main{padding-left:calc(100% - 512px)}}/* GitHub sidebar */.dark{background:#0d1117}.light{background:#fff}</style>'+pane('dark')+pane('light')+'</html>')
+    return f'<main class="{c or m}">'+h.replace('-light.svg',f'-{m}.svg').replace('\n\n<','\n<div></div><')+'</main>'
+open(OUT+'/preview.html','w').write('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>README preview</title><style>body{margin:0}main{padding:32px max(16px,calc(50% - 423px))}main img{max-width:100%;vertical-align:top}main div{height:16px}main p{margin:0}@media(min-width:768px) and (max-width:1011px){main{padding-left:calc(100% - 512px)}}/* GitHub sidebar */.dark{background:#0d1117}.dimmed{background:#212830}.light{background:#fff}</style>'+pane('dark','dimmed')+pane('dark')+pane('light')+'</html>')
