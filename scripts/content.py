@@ -33,6 +33,8 @@ STACK = {
         ("dart", "Dart"),
         ("php", "PHP"),
         ("cplusplus", "C++"),
+        ("html5", "HTML"),
+        ("css3", "CSS"),
     ],
     "fullstack": [
         ("react", "React"),
@@ -45,6 +47,8 @@ STACK = {
     ],
     "mobile & iot": [
         ("flutter", "Flutter"),
+        ("kotlin", "Kotlin"),
+        ("swift", "Swift"),
         ("android", "Android"),
         ("sqlite", "SQLite"),
         ("mqtt", "MQTT"),
@@ -54,6 +58,10 @@ STACK = {
     ],
     "devops": [
         ("docker", "Docker"),
+        ("kubernetes", "Kubernetes"),
+        ("terraform", "Terraform"),
+        ("amazonwebservices", "AWS"),
+        ("grafana", "Grafana"),
         ("githubactions", "Actions"),
         ("linux", "Linux"),
         ("nginx", "Nginx"),
@@ -64,37 +72,31 @@ STACK = {
     "machine learning": [
         ("pytorch", "PyTorch"),
         ("huggingface", "HuggingFace"),
+        ("langchain", "LangChain"),
         ("scikitlearn", "scikit-learn"),
         ("pandas", "Pandas"),
         ("numpy", "NumPy"),
     ],
 }
-LEARNING_TITLE = "learning next"
-LEARNING = [
-    ("kubernetes", "Kubernetes"),
-    ("terraform", "Terraform"),
-    ("amazonwebservices", "AWS"),
-    ("langchain", "LangChain"),
-    ("grafana", "Grafana"),
-    ("kotlin", "Kotlin"),
-    ("swift", "Swift"),
-]
 STACK_TEXT = "Stack. " + ". ".join(
     f"{title.capitalize()}: {', '.join(label for _, label in tools)}"
-    for title, tools in [*STACK.items(), (LEARNING_TITLE, LEARNING)]
+    for title, tools in STACK.items()
 )
 
 LANGUAGE_TILES = [
-    dict(x=20, y=24, width=290, height=120, shade=0, label="Python", share="33%", texture="#@%&"),
-    dict(x=20, y=148, width=290, height=88, shade=1, label="TypeScript", share="26%", texture="<>/="),
-    dict(x=314, y=24, width=207, height=108, shade=2, label="PHP", share="21%", texture="$?>"),
-    dict(x=314, y=136, width=116, height=100, shade=3, label="Dart", share="11%", texture="*+x"),
-    dict(x=434, y=136, width=87, height=22, shade=4, label="JS 3%", share="", texture=""),
-    dict(x=434, y=162, width=87, height=22, shade=4, label="C++ 3%", share="", texture=""),
-    dict(x=434, y=188, width=87, height=22, shade=4, label="Go 1%", share="", texture=""),
-    dict(x=434, y=214, width=87, height=22, shade=4, label="etc 2%", share="", texture=""),
+    dict(x=20, y=24, width=290, height=120, shade=0, label="Python", usage="ml, backend, data", texture="#@%&"),
+    dict(x=20, y=148, width=150, height=88, shade=1, label="TypeScript", usage="web apps", texture="<>/="),
+    dict(x=174, y=148, width=136, height=88, shade=2, label="JavaScript", usage="web", texture="+=x"),
+    dict(x=314, y=24, width=101, height=108, shade=1, label="Go", usage="services", texture="*+x"),
+    dict(x=419, y=24, width=102, height=108, shade=2, label="PHP", usage="laravel", texture="$?>"),
+    dict(x=314, y=136, width=101, height=30, shade=3, label="Dart", usage="", texture=""),
+    dict(x=419, y=136, width=102, height=30, shade=3, label="Kotlin", usage="", texture=""),
+    dict(x=314, y=170, width=101, height=30, shade=4, label="Swift", usage="", texture=""),
+    dict(x=419, y=170, width=102, height=30, shade=4, label="SQL", usage="", texture=""),
+    dict(x=314, y=204, width=101, height=32, shade=4, label="C++", usage="", texture=""),
+    dict(x=419, y=204, width=102, height=32, shade=4, label="Bash", usage="", texture=""),
 ]
-TOP_LANGUAGES = "Top languages: Python, TypeScript, PHP, Dart"
+TOP_LANGUAGES = "Languages: " + ", ".join(tile["label"] for tile in LANGUAGE_TILES)
 
 DIGITS = {
     "0": [".###."] * 2 + ["##.##"] * 8 + [".###."] * 2,

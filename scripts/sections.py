@@ -9,8 +9,6 @@ from content import (
     ABOUT_TEXT,
     EMAIL,
     LANGUAGE_TILES,
-    LEARNING,
-    LEARNING_TITLE,
     STACK,
     STACK_TEXT,
     TOP_LANGUAGES,
@@ -49,19 +47,19 @@ def draw_about(canvas, data):
     canvas.save("about", last_baseline + 36, panel + drawing, f"About: {ABOUT_TEXT}")
 
 
-def draw_tool(canvas, center, top, name, label, delay, color):
+def draw_tool(canvas, center, top, name, label, delay):
     size = canvas.pick(12, 14)
 
     def scrambled_tool():
         name_noise = canvas.scramble(len(label))
         return scrambled_icon(canvas, center, top) + text(center, top + 62, name_noise, "m", size, "middle")
 
-    solid = icon(name, round(center - 19, 1), top, 38, color)
+    solid = icon(name, round(center - 19, 1), top, 38, canvas.theme.foreground)
     solid += text(center, top + 62, label, "m", size, "middle")
     return canvas.morph(delay, solid, scrambled_tool(), scrambled_tool())
 
 
-def draw_tool_group(canvas, title, tools, top, delay, color):
+def draw_tool_group(canvas, title, tools, top, delay):
     columns = canvas.pick(4, 7)
     column_width = (canvas.width - 2 * canvas.padding) / columns
     title_end = canvas.padding + len(title) * 8.4 + 12
@@ -70,19 +68,16 @@ def draw_tool_group(canvas, title, tools, top, delay, color):
     for index, (name, label) in enumerate(tools):
         row, column = divmod(index, columns)
         center = round(canvas.padding + (column + 0.5) * column_width, 1)
-        drawing += draw_tool(
-            canvas, center, top + 20 + row * 86, name, label, delay + column * 0.2 + row * 0.3, color
-        )
+        icon_top = top + 20 + row * 86
+        drawing += draw_tool(canvas, center, icon_top, name, label, delay + column * 0.2 + row * 0.3)
     return drawing, 34 + math.ceil(len(tools) / columns) * 86
 
 
 def draw_stack(canvas, data):
     drawing = canvas.command(54, "$ ls ~/stack")
     top = 92
-    groups = [(title, tools, canvas.theme.foreground) for title, tools in STACK.items()]
-    groups.append((LEARNING_TITLE, LEARNING, canvas.theme.muted))
-    for index, (title, tools, color) in enumerate(groups):
-        group, height = draw_tool_group(canvas, title, tools, top, index * 0.3, color)
+    for index, (title, tools) in enumerate(STACK.items()):
+        group, height = draw_tool_group(canvas, title, tools, top, index * 0.3)
         drawing += group
         top += height
     panel = canvas.panel(1, 16, canvas.width - 2, top - 34, "~/stack")
@@ -192,43 +187,44 @@ def draw_language_tile(canvas, tile, top):
     if canvas.narrow:
         x, width = round(16 + (x - 20) * 0.695), round(width * 0.695)
     y, height = top + tile["y"], tile["height"]
-    label, share, shade = tile["label"], tile["share"], tile["shade"]
-    is_bright = shade < 3
-    share_size = 26 if is_bright else 20
+    label, usage, shade = tile["label"], tile["usage"], tile["shade"]
+    label_size = canvas.pick(12, 16)
+    usage_size = canvas.pick(11, 14)
 
     def caption(fill):
-        if not share:
-            return text(x + 10, y + 15, label, "b", 12, fill=fill)
-        return text(x + 12, y + 26, label, "b", 16, fill=fill) + text(
-            x + 12, y + height - 14, share, "b", share_size, fill=fill
+        if not usage:
+            return text(x + 10, y + height / 2 + 4, label, "b", canvas.pick(12, 13), fill=fill)
+        return text(x + 12, y + 26, label, "b", label_size, fill=fill) + text(
+            x + 12, y + height - 14, usage, "", usage_size, fill=fill
         )
 
     def scrambled_tile():
-        if not share:
-            return text(x + 10, y + 15, canvas.scramble(len(label)), "b", 12)
+        if not usage:
+            noise = canvas.scramble(len(label))
+            return text(x + 10, y + height / 2 + 4, noise, "b", canvas.pick(12, 13))
         columns = int((width - 8) // 8.4)
         rows = ""
         for row in range((height - 6) // 14):
             baseline = y + 15 + row * 14
             skipped = 0
             if y + 10 < baseline < y + 44:
-                skipped = int((len(label) * 9.6 + 22) // 8.4)
-            if y + height - 16 - share_size < baseline < y + height + 4:
-                skipped = max(skipped, int((len(share) * share_size * 0.6 + 22) // 8.4))
-            texture = canvas.scramble(columns - skipped, tile["texture"])
+                skipped = int((len(label) * label_size * 0.6 + 22) // 8.4)
+            if y + height - 16 - usage_size < baseline < y + height + 4:
+                skipped = max(skipped, int((len(usage) * usage_size * 0.6 + 22) // 8.4))
+            texture = canvas.scramble(max(0, columns - skipped), tile["texture"])
             rows += text(round(x + 4 + skipped * 8.4, 1), baseline, texture, "m", 14)
         return rows + caption(canvas.theme.foreground)
 
     solid = f'<rect x="{x}" y="{y}" width="{width}" height="{height}" fill="{canvas.theme.shades[shade]}"/>'
-    solid += caption(canvas.theme.ink if is_bright else canvas.theme.foreground)
+    solid += caption(canvas.theme.ink if shade < 3 else canvas.theme.foreground)
     return solid, scrambled_tile(), scrambled_tile()
 
 
 def draw_languages(canvas, top):
     drawing = canvas.panel(1, top, canvas.pick(canvas.width - 2, 540), 288, "~/languages")
-    drawing += canvas.command(top + 38, "$ ./languages --top")
+    drawing += canvas.command(top + 38, "$ ./languages --by use")
     for index, tile in enumerate(LANGUAGE_TILES):
-        drawing += canvas.morph(index * 0.45, *draw_language_tile(canvas, tile, top + 34))
+        drawing += canvas.morph(index * 0.3, *draw_language_tile(canvas, tile, top + 34))
     return drawing
 
 
