@@ -2,6 +2,7 @@ import math
 import re
 import textwrap
 from html import escape
+from itertools import groupby
 
 from canvas import icon, square, text
 from content import (
@@ -92,6 +93,19 @@ def activity_thresholds(weeks):
     return [active[len(active) * quarter // 4] for quarter in (1, 2, 3)]
 
 
+def month_positions(weeks, weeks_per_strip):
+    longest = {}
+    indexes = range(len(weeks))
+    for (strip, month), run in groupby(
+        indexes, key=lambda index: (index // weeks_per_strip, int(weeks[index][0][0][5:7]))
+    ):
+        run = list(run)
+        length, _ = longest.get(month, (0, None))
+        if len(run) >= length:
+            longest[month] = (len(run), (strip, run[0] % weeks_per_strip))
+    return {month: position for month, (_, position) in longest.items()}
+
+
 def draw_heatmap(canvas, data):
     weeks = data["weeks"]
     weeks_per_strip = canvas.pick(27, 99)
@@ -116,19 +130,16 @@ def draw_heatmap(canvas, data):
         classes = "b" if level else "m"
         return text(round(x + cell / 2, 1), round(y + cell * 0.9, 1), glyph, classes, cell + 2, "middle")
 
+    label_size = canvas.pick(12, 13)
+    grid_right = left + (min(len(weeks), weeks_per_strip) - 1) * pitch + cell
+    for month, (strip, column) in month_positions(weeks, weeks_per_strip).items():
+        x = min(left + column * pitch, round(grid_right - 3 * label_size * 0.6, 1))
+        drawing += text(x, 82 + strip * 128, MONTHS[month - 1], "m", label_size)
+
     for index, week in enumerate(weeks):
         strip, column = divmod(index, weeks_per_strip)
         strip_top = strip * 128
         x = left + column * pitch
-        month = week[0][0][5:7]
-        if column == 0:
-            previous_month, labelled_column = None, -99
-        has_room = column - labelled_column > 2 and column < weeks_per_strip - 2
-        if month != previous_month and has_room and index < len(weeks) - 1:
-            drawing += text(x, 82 + strip_top, MONTHS[int(month) - 1], "m", 13)
-            labelled_column = column
-        previous_month = month
-
         for half in (0, 1):
             squares = {}
             first_frame = second_frame = ""
